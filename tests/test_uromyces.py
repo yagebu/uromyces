@@ -7,6 +7,7 @@ from typing import NamedTuple
 import pytest
 
 from uromyces import Balance
+from uromyces import Cache
 from uromyces import load_file
 from uromyces import load_string
 from uromyces._uromyces import Booking
@@ -27,6 +28,21 @@ def test_load_ledger_invalid_path() -> None:
         load_string("", "not_a_path")
     load_string("", "<string>")
     load_string("")
+
+
+def test_load_with_cache(test_ledgers_dir: Path, tmp_path: Path) -> None:
+    cache = Cache(tmp_path)
+    ledger_path = test_ledgers_dir / "example.beancount"
+    assert not list(tmp_path.iterdir())
+
+    ledger = load_file(ledger_path, cache=cache)
+    entries = len(ledger.entries)
+    assert entries
+    assert len(list(tmp_path.iterdir())) == 1
+
+    # A second load reads the same entries back from the cache.
+    cached_ledger = load_file(ledger_path, cache=cache)
+    assert len(cached_ledger.entries) == entries
 
 
 def test_load_ledger(test_ledgers_dir: Path) -> None:

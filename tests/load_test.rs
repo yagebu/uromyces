@@ -18,7 +18,7 @@ fn snap_ledger(snap_name: &str, filename: &str) {
         .as_path()
         .try_into()
         .expect("FilePath creation to work");
-    let mut ledger = uromyces::load(file_path);
+    let mut ledger = uromyces::load(file_path, None);
     ledger.run_validations();
     settings.bind(|| {
         insta::assert_json_snapshot!(snap_name, ledger);

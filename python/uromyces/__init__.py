@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from uromyces import _uromyces
+from uromyces._cache import Cache
 from uromyces._plugins import run
 from uromyces._types import Directive
 from uromyces._uromyces import Amount
@@ -52,6 +53,7 @@ __all__ = [  # noqa: RUF022
     "Transaction",
     # Other classes
     "Amount",
+    "Cache",
     "Cost",
     "CustomValue",
     "Directive",
@@ -97,16 +99,19 @@ except ImportError:  # pragma: no cover
     pass
 
 
-def load_file(filename: Path | str) -> Ledger:
+def load_file(filename: Path | str, cache: Cache | None = None) -> Ledger:
     """Load a Beancount file.
 
     Args:
         filename: The string filename to load.
+        cache: If given, cache (and reuse) parse results.
 
     Returns:
         The ledger.
     """
-    ledger = _uromyces.load_file(str(filename))
+    ledger = _uromyces.load_file(
+        str(filename), str(cache.directory) if cache else None
+    )
     run(ledger)
     ledger.run_validations()
     return ledger

@@ -18,6 +18,9 @@ use crate::interning::CurrencyInternedString;
     Deserialize,
     FromPyObject,
     IntoPyObjectRef,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
 )]
 pub struct Currency(CurrencyInternedString);
 

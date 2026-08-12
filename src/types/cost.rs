@@ -8,7 +8,18 @@ use crate::types::repr::PyRepresentation;
 use crate::types::{BoxStr, Currency, Date, Decimal};
 
 #[derive(
-    Clone, Debug, Hash, PartialEq, Eq, Serialize, Deserialize, FromPyObject, IntoPyObjectRef,
+    Clone,
+    Debug,
+    Hash,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    FromPyObject,
+    IntoPyObjectRef,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
 )]
 #[serde(transparent)]
 pub struct CostLabel(BoxStr);
@@ -32,7 +43,18 @@ impl From<String> for CostLabel {
 }
 
 /// A cost (basically an Amount + date and label).
-#[derive(Clone, Debug, Hash, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    Hash,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, module = "uromyces")]
 pub struct Cost {
     /// The per-unit cost.
@@ -112,7 +134,19 @@ impl<'py> FromPyObject<'_, 'py> for Cost {
 
 /// A possibly incomplete cost as specified in the Beancount file.
 #[allow(clippy::module_name_repetitions)]
-#[derive(Default, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Default,
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, module = "uromyces")]
 pub struct CostSpec {
     /// The per-unit cost.

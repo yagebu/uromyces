@@ -2,7 +2,20 @@ use pyo3::{prelude::*, types::PyString};
 use serde::{Deserialize, Serialize};
 
 /// The various booking methods.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, from_py_object, module = "uromyces", eq, eq_int)]
 pub enum Booking {
     #[pyo3(name = "STRICT")]

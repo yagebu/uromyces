@@ -55,6 +55,7 @@ use foldhash::fast::FixedState;
 use pyo3::exceptions::PyTypeError;
 use pyo3::types::{PyBool, PyDate, PyInt, PyString};
 use pyo3::{PyTypeInfo, prelude::*};
+use rkyv::with::{AsBox, MapNiche};
 use serde::{Deserialize, Serialize};
 
 mod account;
@@ -97,7 +98,17 @@ pub type Payee = Option<BoxStr>;
 pub type Narration = BoxStr;
 
 /// A raw Beancount directive (option, plugin, or include).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 pub enum RawDirective {
     /// A raw Beancount option.
     Option {
@@ -116,7 +127,17 @@ pub enum RawDirective {
 }
 
 /// A plugin directive.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Plugin {
     /// The plugin name - name of a Python module that contains plugin functions in `__plugins__`.
@@ -126,7 +147,18 @@ pub struct Plugin {
 }
 
 /// A custom value - a value and associated type.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, from_py_object, module = "uromyces")]
 #[serde(transparent)]
 pub struct CustomValue(pub(crate) MetaValue);
@@ -173,7 +205,18 @@ impl CustomValue {
 ///
 /// During booking, the incomplete amounts will be replaced with the actual amounts
 /// and the cost spec will turn into a cost.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct RawPosting {
     /// Metadata for the posting.
@@ -182,7 +225,9 @@ pub struct RawPosting {
     pub account: Account,
     pub flag: Option<Flag>,
     pub units: RawAmount,
+    #[rkyv(with = MapNiche<AsBox>)]
     pub price: Option<RawAmount>,
+    #[rkyv(with = MapNiche<AsBox>)]
     pub cost: Option<CostSpec>,
 }
 
@@ -209,7 +254,17 @@ impl RawPosting {
 ///
 /// After parsing, parts of the transaction might still be missing and will
 /// only be inferred during booking.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct RawTransaction {
     pub meta: EntryMeta,
@@ -315,7 +370,18 @@ impl Posting {
 
 // -----------------------------------------------------------------
 /// A balance entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Balance {
     pub meta: EntryMeta,
@@ -328,7 +394,18 @@ pub struct Balance {
 }
 
 /// An account close entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Close {
     pub meta: EntryMeta,
@@ -339,7 +416,18 @@ pub struct Close {
 }
 
 /// A commodity entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Commodity {
     pub meta: EntryMeta,
@@ -350,7 +438,18 @@ pub struct Commodity {
 }
 
 /// A custom entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Custom {
     pub meta: EntryMeta,
@@ -362,7 +461,18 @@ pub struct Custom {
 }
 
 /// An document entry for an account.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Document {
     pub meta: EntryMeta,
@@ -374,7 +484,18 @@ pub struct Document {
 }
 
 /// An event for an account.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Event {
     pub meta: EntryMeta,
@@ -386,7 +507,18 @@ pub struct Event {
 }
 
 /// An account open entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Open {
     pub meta: EntryMeta,
@@ -399,7 +531,18 @@ pub struct Open {
 }
 
 /// A note entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Note {
     pub meta: EntryMeta,
@@ -411,7 +554,18 @@ pub struct Note {
 }
 
 /// A pad entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Pad {
     pub meta: EntryMeta,
@@ -423,7 +577,18 @@ pub struct Pad {
 }
 
 /// A price entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Price {
     pub meta: EntryMeta,
@@ -435,7 +600,18 @@ pub struct Price {
 }
 
 /// A query entry.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, from_py_object, module = "uromyces")]
 pub struct Query {
     pub meta: EntryMeta,
@@ -490,8 +666,7 @@ impl Transaction {
 }
 
 /// The Beancount entries (raw, after parsing).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "t")]
+#[derive(Clone, Debug, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize)]
 pub enum RawEntry {
     Balance(Balance),
     Close(Close),

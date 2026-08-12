@@ -30,6 +30,9 @@ const SEPARATOR: char = ':';
     Deserialize,
     FromPyObject,
     IntoPyObjectRef,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
 )]
 pub struct Account(AccountInternedString);
 

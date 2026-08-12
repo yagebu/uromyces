@@ -16,6 +16,8 @@ crate-type = ["lib", "cdylib"]
 extension-module = ["pyo3/extension-module"]
 
 [dependencies]
+blake3 = { version = "1" }
+chacha20poly1305 = { version = "0.11" }
 dunce = "1"
 foldhash = { version = "0.2" }
 glob = { version = "0.3" }
@@ -27,6 +29,7 @@ papaya = { version = "0.2" }
 pyo3 = { version = "0.30", features = ["abi3-py311"] }
 pyo3-log = { version = "0.13" }
 regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-gencat"] }
+rkyv = { version = "0.8" , features = ["thin-vec-0_2"]}
 rust_decimal = { version = "1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }

@@ -24,6 +24,9 @@ use papaya::HashMap;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::PyString;
+use rkyv::rancor::{Fallible, Source};
+use rkyv::rc::{ArchivedRc, Flavor, RcResolver};
+use rkyv::ser::{Sharing, Writer};
 use serde::de::Visitor;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -94,6 +97,19 @@ impl<T> Visitor<'_> for InternVisitor<T> {
         Ok((self.0)(v))
     }
 }
+
+/// Marks the shared pointers that interned strings are archived as.
+///
+/// Sharing is tracked by pointer address and the pools never share allocations, so all
+/// interned string types can use the same flavor.
+pub struct InternedFlavor;
+
+impl Flavor for InternedFlavor {
+    const ALLOW_CYCLES: bool = false;
+}
+
+/// The archived form of an interned string: a shared pointer to the string data.
+pub type ArchivedInternedString = ArchivedRc<str, InternedFlavor>;
 
 /// Defines an interned-string newtype with its own dedicated intern pool.
 ///
@@ -176,6 +192,30 @@ macro_rules! define_interned_string {
                 Ok($name::new(obj.cast::<PyString>()?.to_str()?))
             }
         }
+
+        impl rkyv::Archive for $name {
+            type Archived = ArchivedInternedString;
+            type Resolver = RcResolver;
+
+            fn resolve(&self, resolver: Self::Resolver, out: rkyv::Place<Self::Archived>) {
+                ArchivedInternedString::resolve_from_ref(self.0.value, resolver, out);
+            }
+        }
+
+        impl<S: Fallible + Writer + Sharing + ?Sized> rkyv::Serialize<S> for $name
+        where
+            S::Error: Source,
+        {
+            fn serialize(&self, serializer: &mut S) -> Result<Self::Resolver, S::Error> {
+                ArchivedInternedString::serialize_from_ref(self.0.value, serializer)
+            }
+        }
+
+        impl<D: Fallible + Sized> rkyv::Deserialize<$name, D> for ArchivedInternedString {
+            fn deserialize(&self, _deserializer: &mut D) -> Result<$name, D::Error> {
+                Ok($name::new(self.get()))
+            }
+        }
     };
 }
 
@@ -209,6 +249,7 @@ define_interned_string!(
 #[cfg(test)]
 mod tests {
     use hashbrown::HashSet;
+    use rkyv::rancor::Error as RkyvError;
 
     use super::*;
 
@@ -283,5 +324,54 @@ mod tests {
             });
             assert_eq!(pointers.len(), 1, "round {round} saw {pointers:?}");
         }
+    }
+
+    /// Round-trip through rkyv.
+    fn round_trip(values: &Vec<AccountInternedString>) -> (Vec<AccountInternedString>, usize) {
+        let bytes = rkyv::to_bytes::<RkyvError>(values).unwrap();
+        let deserialized =
+            rkyv::from_bytes::<Vec<AccountInternedString>, RkyvError>(&bytes).unwrap();
+        (deserialized, bytes.len())
+    }
+
+    #[test]
+    fn rkyv_round_trip() {
+        let texts = ["Assets:Cash", "", "Assets", "Assets:Cash", "USD", ""];
+        let values: Vec<AccountInternedString> = texts
+            .iter()
+            .map(|text| AccountInternedString::new(text))
+            .collect();
+
+        let (round_tripped, _) = round_trip(&values);
+
+        assert_eq!(
+            round_tripped.iter().map(|s| &**s).collect::<Vec<&str>>(),
+            texts
+        );
+        // Deserialising has to go back through the intern pool, so that equal strings are the same
+        // allocation - everything downstream relies on that.
+        for (original, restored) in values.iter().zip(&round_tripped) {
+            assert_eq!(
+                original.as_ptr(),
+                restored.as_ptr(),
+                "{original} should deserialize to the interned instance"
+            );
+        }
+    }
+
+    #[test]
+    fn is_archived_once() {
+        let repeated: Vec<AccountInternedString> =
+            std::iter::repeat_n(AccountInternedString::new("Assets:Cash"), 20).collect();
+        let (round_tripped, repeated_len) = round_trip(&repeated);
+        assert_eq!(round_tripped.len(), 20);
+
+        let single: Vec<AccountInternedString> = vec![AccountInternedString::new("Assets:Cash")];
+        let (_, single_len) = round_trip(&single);
+
+        assert_eq!(
+            repeated_len - single_len,
+            19 * size_of::<ArchivedInternedString>()
+        );
     }
 }

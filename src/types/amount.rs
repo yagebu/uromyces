@@ -10,7 +10,18 @@ use crate::types::repr::PyRepresentation;
 use crate::types::{Cost, Currency, Decimal};
 
 /// An amount.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, str, hash, module = "uromyces")]
 pub struct Amount {
     /// The number of units in this amount.
@@ -109,7 +120,19 @@ impl FromStr for Amount {
 }
 
 /// An amount, where one or both of number and currency might still be missing.
-#[derive(Default, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Default,
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, get_all, str, hash, module = "uromyces")]
 #[allow(clippy::module_name_repetitions)]
 pub struct RawAmount {

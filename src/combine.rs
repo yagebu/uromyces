@@ -6,6 +6,7 @@ use std::fs;
 use hashbrown::HashSet;
 
 use crate::booking;
+use crate::cache::DiskCacheKey;
 use crate::display_precision::DisplayPrecisions;
 use crate::errors::UroError;
 use crate::ledgers::{Ledger, RawLedger};
@@ -33,9 +34,13 @@ impl PathAndResult {
 ///
 /// This does not run any user-specified plugins or the built-in validations, those
 /// should be orchestrated from the calling Python code.
+///
+/// If `cache_dir` is given, parse results are read from and written to that
+/// directory - it is up to the caller to decide whether to use a cache and where to
+/// put it.
 #[must_use]
-pub fn load(main_path: AbsoluteUTF8Path) -> Ledger {
-    let paths_and_results = load_beancount_file(main_path);
+pub fn load(main_path: AbsoluteUTF8Path, cache_dir: Option<&AbsoluteUTF8Path>) -> Ledger {
+    let paths_and_results = load_beancount_file(main_path, cache_dir);
     let raw_ledger = combine_files(paths_and_results);
     let (mut ledger, _) = booking::book_entries(raw_ledger);
     crate::plugins::run_pre(&mut ledger);
@@ -59,21 +64,48 @@ pub fn load_string(string: &str, filename: Filename) -> Ledger {
     ledger
 }
 
+/// Parse `content`, identified by `filename`, consulting and updating the cache
+/// directory `cache_dir` (if given) using `filename` as the cache key.
+fn parse_with_cache(
+    filename: &Filename,
+    content: &str,
+    cache_dir: Option<&AbsoluteUTF8Path>,
+) -> ParsedFile {
+    let mut t = SimpleTimer::new();
+    let cache_key = cache_dir.map(|d| DiskCacheKey::new(d.as_ref(), filename, content));
+    if let Some(cache_key) = &cache_key {
+        if let Some(result) = cache_key.read() {
+            log::info!("{}", t.elapsed(&format!("{filename}: parse cache hit")));
+            return result;
+        }
+        log::info!("{}", t.elapsed(&format!("{filename}: parse cache miss")));
+    }
+    let result = parse::parse_string(content, filename);
+    log::info!("{}", t.elapsed(&format!("{filename}: parsing")));
+    if let Some(cache_key) = &cache_key {
+        cache_key.write(&result);
+    }
+    result
+}
+
 /// Load and parse a single Beancount file.
-fn load_single_beancount_file(path: &AbsoluteUTF8Path) -> Result<ParsedFile, UroError> {
-    // Always append a newline at the end, to avoid errors on a last missing end-of-line.
+fn load_single_beancount_file(
+    path: &AbsoluteUTF8Path,
+    cache_dir: Option<&AbsoluteUTF8Path>,
+) -> Result<ParsedFile, UroError> {
     let string = fs::read_to_string(path).map_err(|io_error| {
         UroError::new(format!("Could not read file due to IO error: {io_error}"))
             .with_filename(path.clone().into())
     })?;
-    let mut t = SimpleTimer::new();
-    let result = parse::parse_string(&string, &path.clone().into());
-    log::info!("{}", t.elapsed(&format!("{path}: parsing")));
-    Ok(result)
+
+    Ok(parse_with_cache(&path.clone().into(), &string, cache_dir))
 }
 
 /// Load and parse a Beancount file and all includes.
-fn load_beancount_file(main_path: AbsoluteUTF8Path) -> Vec<PathAndResult> {
+fn load_beancount_file(
+    main_path: AbsoluteUTF8Path,
+    cache_dir: Option<&AbsoluteUTF8Path>,
+) -> Vec<PathAndResult> {
     let mut path_queue = VecDeque::new();
     path_queue.push_back(main_path);
     // keep track of loaded files to avoid doing them twice
@@ -83,7 +115,7 @@ fn load_beancount_file(main_path: AbsoluteUTF8Path) -> Vec<PathAndResult> {
     while let Some(path) = path_queue.pop_front() {
         // Check if that we have not seen this file.
         if loaded.insert(path.clone()) {
-            let mut result = match load_single_beancount_file(&path) {
+            let mut result = match load_single_beancount_file(&path, cache_dir) {
                 Ok(res) => res,
                 Err(err) => ParsedFile::from_error(err),
             };

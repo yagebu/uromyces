@@ -2,6 +2,7 @@ use std::fmt::{Debug, Display};
 
 use jiff::civil;
 use pyo3::{prelude::*, types::PyDate};
+use rkyv::rancor::{Fallible, Source};
 use serde::{Deserialize, Serialize};
 
 /// A simple date.
@@ -127,9 +128,63 @@ impl<'py> FromPyObject<'_, 'py> for Date {
     }
 }
 
+// `Date` is archived as a `(year, month, day)` byte tuple, with the year stored little-endian.
+impl rkyv::Archive for Date {
+    type Archived = [u8; 4];
+    type Resolver = ();
+
+    fn resolve(&self, (): Self::Resolver, out: rkyv::Place<Self::Archived>) {
+        let [y0, y1] = self.year().to_le_bytes();
+        out.write([
+            y0,
+            y1,
+            self.month().cast_unsigned(),
+            self.day().cast_unsigned(),
+        ]);
+    }
+}
+
+impl<S: Fallible + ?Sized> rkyv::Serialize<S> for Date {
+    fn serialize(&self, _serializer: &mut S) -> Result<Self::Resolver, S::Error> {
+        Ok(())
+    }
+}
+
+impl<D: Fallible + ?Sized> rkyv::Deserialize<Date, D> for [u8; 4]
+where
+    D::Error: Source,
+{
+    fn deserialize(&self, _deserializer: &mut D) -> Result<Date, D::Error> {
+        let &[y0, y1, month, day] = self;
+        Date::new(
+            i16::from_le_bytes([y0, y1]),
+            month.cast_signed(),
+            day.cast_signed(),
+        )
+        .map_err(Source::new)
+    }
+}
+
 #[cfg(test)]
 mod test {
+    use rkyv::rancor::Error as RkyvError;
+
     use super::*;
+
+    #[test]
+    fn date_rkyv_round_trip() {
+        let max_date = Date(civil::Date::MAX);
+        for date in [
+            Date::try_from_str("2023-05-05").unwrap(),
+            Date::new(1, 1, 1).unwrap(),
+            Date::MIN_DATE,
+            max_date,
+        ] {
+            let bytes = rkyv::to_bytes::<RkyvError>(&date).unwrap();
+            let round_tripped = rkyv::from_bytes::<Date, RkyvError>(&bytes).unwrap();
+            assert_eq!(round_tripped, date);
+        }
+    }
 
     #[test]
     fn date_getters() {

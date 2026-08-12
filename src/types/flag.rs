@@ -3,9 +3,14 @@ use std::fmt::{Debug, Display};
 
 use pyo3::prelude::*;
 use pyo3::{exceptions::PyValueError, types::PyString};
+use rkyv::rancor::{Fallible, Source};
 use serde::{Deserialize, Serialize, de};
 
-/// An transaction or posting flag.
+/// A transaction or posting flag.
+///
+/// The valid values are:
+/// - any uppercase ASCII char (A-Z)
+/// - '*' | '!' | '&' | '?' | '%' | '#'
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Flag(u8);
 
@@ -107,7 +112,7 @@ impl<'py> IntoPyObject<'py> for &Flag {
     type Error = Infallible;
 
     fn into_pyobject(self, py: Python<'py>) -> Result<Self::Output, Self::Error> {
-        Into::<char>::into(*self).into_pyobject(py)
+        char::from(*self).into_pyobject(py)
     }
 }
 
@@ -120,9 +125,63 @@ impl<'py> FromPyObject<'_, 'py> for Flag {
     }
 }
 
+impl rkyv::Archive for Flag {
+    type Archived = u8;
+    type Resolver = ();
+
+    fn resolve(&self, (): Self::Resolver, out: rkyv::Place<Self::Archived>) {
+        out.write(self.0);
+    }
+}
+
+impl<S: Fallible + ?Sized> rkyv::Serialize<S> for Flag {
+    fn serialize(&self, _serializer: &mut S) -> Result<Self::Resolver, S::Error> {
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+struct InvalidArchivedFlag(u8);
+
+impl Display for InvalidArchivedFlag {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:#04x} is not a valid flag", self.0)
+    }
+}
+
+impl std::error::Error for InvalidArchivedFlag {}
+
+impl<D: Fallible + ?Sized> rkyv::Deserialize<Flag, D> for u8
+where
+    D::Error: Source,
+{
+    fn deserialize(&self, _deserializer: &mut D) -> Result<Flag, D::Error> {
+        Flag::try_from(*self).map_err(|()| Source::new(InvalidArchivedFlag(*self)))
+    }
+}
+
 #[cfg(test)]
 mod test {
+    use rkyv::rancor::Error as RkyvError;
+
     use super::*;
+
+    #[test]
+    fn flag_rkyv_round_trip() {
+        for flag in [Flag::OKAY, Flag::WARNING, Flag::PADDING, Flag::MERGING] {
+            let bytes = rkyv::to_bytes::<RkyvError>(&flag).unwrap();
+            let round_tripped = rkyv::from_bytes::<Flag, RkyvError>(&bytes).unwrap();
+            assert_eq!(round_tripped, flag);
+        }
+    }
+
+    #[test]
+    fn flag_rkyv_invalid_byte() {
+        let mut bytes = rkyv::to_bytes::<RkyvError>(&Flag::OKAY).expect("to archive the flag");
+        bytes[0] = b'z';
+        let error = rkyv::from_bytes::<Flag, RkyvError>(&bytes).expect_err("an error");
+        assert!(error.to_string().contains("is not a valid flag"));
+    }
 
     #[test]
     fn flag_print() {

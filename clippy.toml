@@ -1,5 +1,7 @@
 allow-unwrap-in-tests = true
 allowed-duplicate-crates = [
+    "getrandom",
+    "r-efi",
     "rand",
     "rand_chacha",
     "rand_core",

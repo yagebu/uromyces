@@ -9,7 +9,18 @@ use thin_vec::ThinVec;
 /// Since these sets tend to be small, we can get away with having a bare Vec as a backing storage.
 /// A more performant solution could be something like the indexmap crate (the Rust standard-library
 /// `HashSet` does not preserve insertion order).
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[serde(transparent)]
 pub struct TagsLinks(ThinVec<String>);
 

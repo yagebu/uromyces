@@ -7,12 +7,23 @@
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyMapping};
+use rkyv::with::Skip;
 use serde::{Deserialize, Serialize};
 
 use crate::types::{Entry, Filename, LineNumber};
 
 /// This is a user-surfaceable error.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[pyclass(frozen, eq, module = "uromyces")]
 pub struct UroError {
     /// The file that this error occured in (if it can be attributed).
@@ -24,6 +35,8 @@ pub struct UroError {
     /// The error message.
     #[pyo3(get)]
     message: String,
+    // We only archive UroErrors from the parsing stage, where this will always be None.
+    #[rkyv(with = Skip)]
     entry: Option<Box<Entry>>,
 }
 

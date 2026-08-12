@@ -11,7 +11,19 @@ use serde::{Deserialize, Serialize};
 ///
 /// We are dealing with immutable strings in most places, so avoid the memory of the capacity of a
 /// `Vec`.
-#[derive(Clone, Debug, Default, Hash, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone,
+    Debug,
+    Default,
+    Hash,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 #[serde(transparent)]
 pub struct BoxStr(Box<str>);
 

@@ -22,7 +22,18 @@ use crate::types::{Account, BoxStr};
 ///
 /// Unlike [`Filename`], this owns its string instead of interning it. The values of this type are
 /// the paths of documents, which are many distinct values used in few places.
-#[derive(Clone, Hash, PartialEq, Eq, Serialize, Deserialize, IntoPyObjectRef)]
+#[derive(
+    Clone,
+    Hash,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    IntoPyObjectRef,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 pub struct AbsoluteUTF8Path(BoxStr);
 
 /// Type for filenames in uromyces.
@@ -31,7 +42,19 @@ pub struct AbsoluteUTF8Path(BoxStr);
 ///
 /// These filenames are interned: a ledger only has a handful of distinct filenames, but one of them
 /// sits in the metadata of every single entry and posting.
-#[derive(Clone, Debug, Hash, PartialEq, Eq, Serialize, Deserialize, IntoPyObjectRef)]
+#[derive(
+    Clone,
+    Debug,
+    Hash,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    IntoPyObjectRef,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
+)]
 pub struct Filename(FilenameInternedString);
 
 impl Filename {

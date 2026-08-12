@@ -8,6 +8,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyAnyMethods, PyTuple, PyType};
+use rkyv::rancor::Fallible;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -263,9 +264,52 @@ impl<'py> IntoPyObject<'py> for &Decimal {
     }
 }
 
+impl rkyv::Archive for Decimal {
+    type Archived = [u8; 16];
+    type Resolver = ();
+
+    fn resolve(&self, (): Self::Resolver, out: rkyv::Place<Self::Archived>) {
+        out.write(self.0.serialize());
+    }
+}
+
+impl<S: Fallible + ?Sized> rkyv::Serialize<S> for Decimal {
+    fn serialize(&self, _serializer: &mut S) -> Result<Self::Resolver, S::Error> {
+        Ok(())
+    }
+}
+
+impl<D: Fallible + ?Sized> rkyv::Deserialize<Decimal, D> for [u8; 16] {
+    fn deserialize(&self, _deserializer: &mut D) -> Result<Decimal, D::Error> {
+        Ok(Decimal(rust_decimal::Decimal::deserialize(*self)))
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use rkyv::rancor::Error as RkyvError;
+
     use super::*;
+
+    #[test]
+    fn test_decimal_rkyv_round_trip() {
+        for decimal in [
+            Decimal::ZERO,
+            Decimal::new(-1234, 2),
+            Decimal::new(1, Decimal::MAX_SCALE),
+            Decimal::new(i64::MAX, 0),
+            // Trailing zeros carry the display precision, so they have to survive as well.
+            Decimal::new(1000, 2),
+            Decimal::new(0, 4),
+            -Decimal::ZERO,
+            -Decimal::new(1, Decimal::MAX_SCALE),
+        ] {
+            let bytes = rkyv::to_bytes::<RkyvError>(&decimal).unwrap();
+            let round_tripped = rkyv::from_bytes::<Decimal, RkyvError>(&bytes).unwrap();
+            assert_eq!(round_tripped, decimal);
+            assert_eq!(round_tripped.to_string(), decimal.to_string());
+        }
+    }
 
     #[test]
     fn test_decimal_from_str() {

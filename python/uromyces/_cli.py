@@ -10,6 +10,7 @@ from pprint import pformat
 
 import click
 
+from uromyces import Cache
 from uromyces import load_file
 from uromyces._compare import compare_entries
 from uromyces._compat import load_beancount
@@ -39,10 +40,11 @@ def check(*, filenames: tuple[str, ...], verbose: bool) -> None:
 
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING)
     has_errors = False
+    cache = Cache()
 
     for filename in filenames:
         before = time.time()
-        ledger = load_file(filename)
+        ledger = load_file(filename, cache=cache)
         logger.info(
             "Loaded Beancount ledger (%s entries; %s errors) in %s",
             len(ledger.entries),
@@ -87,7 +89,7 @@ def compare(
 
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING)
 
-    ledger = load_file(filename)
+    ledger = load_file(filename, cache=Cache())
     entries_beancount, errors_beancount, options_beancount = load_beancount(
         filename
     )

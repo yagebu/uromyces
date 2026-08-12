@@ -3,7 +3,6 @@
 //! This uses a `tree_sitter` parser to parse the file to an AST and then constructs Beancount
 //! directives from that AST.
 
-use serde::{Deserialize, Serialize};
 use tree_sitter::{Language, Node, Parser, Tree};
 
 use self::convert::{ConversionState, FromNode, TryFromNode};
@@ -71,7 +70,7 @@ pub fn string_to_tree(string: &str) -> Result<ParsedTree<'_>, ParsingError> {
 }
 
 /// The raw result of parsing the code of a single Beancount file.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Default, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize)]
 pub struct ParsedFile {
     /// The (raw) entries in the file.
     pub entries: Vec<RawEntry>,

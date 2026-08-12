@@ -13,6 +13,7 @@
 use pyo3::prelude::*;
 
 pub mod booking;
+mod cache;
 mod combine;
 mod conversions;
 pub mod display_precision;
@@ -63,9 +64,18 @@ mod uromyces {
     };
 
     /// Load the Beancount ledger at the given file path.
+    ///
+    /// If `cache_dir` is given, parse results for individual Beancount files are
+    /// read from and written to that directory.
     #[pyfunction]
-    fn load_file(filename: AbsoluteUTF8Path, py: Python<'_>) -> Ledger {
-        py.detach(|| crate::load(filename))
+    #[pyo3(signature = (filename, cache_dir=None))]
+    #[allow(clippy::needless_pass_by_value)]
+    fn load_file(
+        filename: AbsoluteUTF8Path,
+        cache_dir: Option<AbsoluteUTF8Path>,
+        py: Python<'_>,
+    ) -> Ledger {
+        py.detach(|| crate::load(filename, cache_dir.as_ref()))
     }
 
     /// Load a Beancount ledger from the given string.
