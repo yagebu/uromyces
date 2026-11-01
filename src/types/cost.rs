@@ -33,7 +33,7 @@ impl From<String> for CostLabel {
 
 /// A cost (basically an Amount + date and label).
 #[derive(Clone, Debug, Hash, PartialEq, Eq, Serialize, Deserialize)]
-#[pyclass(frozen, eq, get_all, module = "uromyces", skip_from_py_object)]
+#[pyclass(frozen, eq, get_all, module = "uromyces")]
 pub struct Cost {
     /// The per-unit cost.
     pub number: Decimal,
@@ -113,7 +113,7 @@ impl<'py> FromPyObject<'_, 'py> for Cost {
 /// A possibly incomplete cost as specified in the Beancount file.
 #[allow(clippy::module_name_repetitions)]
 #[derive(Default, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[pyclass(frozen, eq, get_all, module = "uromyces", skip_from_py_object)]
+#[pyclass(frozen, eq, get_all, module = "uromyces")]
 pub struct CostSpec {
     /// The per-unit cost.
     pub number_per: Option<Decimal>,

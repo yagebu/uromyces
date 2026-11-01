@@ -26,7 +26,7 @@ def test_posting_meta() -> None:
     assert empty.filename is None
     assert empty.lineno is None
     with pytest.raises(AttributeError):
-        assert empty.not_an_attribute  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+        assert empty.not_an_attribute  # type: ignore[attr-defined]  # ty:ignore[missing-attribute]
     with pytest.raises(TypeError):
         assert PostingMeta(empty)
 

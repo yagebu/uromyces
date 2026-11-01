@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from collections.abc import ItemsView
 from collections.abc import Iterator
 from collections.abc import KeysView
@@ -39,7 +39,7 @@ class Booking(Enum):
 
 class _Directive:
     meta: EntryMeta
-    date: datetime.date
+    date: dt.date
     links: frozenset[str]
     tags: frozenset[str]
 
@@ -72,14 +72,14 @@ class RawAmount:
 class Cost:
     number: Decimal
     currency: str
-    date: datetime.date | None
+    date: dt.date | None
     label: str | None
 
     def __new__(
         cls: type[Cost],
         number: Decimal,
         currency: str,
-        date: datetime.date | None,
+        date: dt.date | None,
         label: str | None,
     ) -> Cost: ...
 
@@ -88,7 +88,7 @@ class CostSpec:
     number_per: Decimal | None
     number_total: Decimal | None
     currency: str | None
-    date: datetime.date | None
+    date: dt.date | None
     label: str | None
     merge: bool
 
@@ -97,7 +97,7 @@ class CostSpec:
         number_per: Decimal | None,
         number_total: Decimal | None,
         currency: str | None,
-        date: datetime.date | None,
+        date: dt.date | None,
         label: str | None,
         merge: bool,
     ) -> CostSpec: ...
@@ -131,8 +131,8 @@ class CustomValue:
     @overload
     def __new__(
         cls: type[CustomValue],
-        value: datetime.date,
-        dtype: type[datetime.date],
+        value: dt.date,
+        dtype: type[dt.date],
     ) -> CustomValue: ...
 
 @final
@@ -175,7 +175,7 @@ class Balance(_Directive, abc.Balance):
     def __new__(
         cls: type[Balance],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         amount: protocols.Amount,
         tolerance: Decimal | None,
@@ -186,7 +186,7 @@ class Balance(_Directive, abc.Balance):
         self: Balance,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -202,7 +202,7 @@ class Close(_Directive, abc.Close):
     def __new__(
         cls: type[Close],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
@@ -211,7 +211,7 @@ class Close(_Directive, abc.Close):
         self: Close,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -226,7 +226,7 @@ class Commodity(_Directive, abc.Commodity):
     def __new__(
         cls: type[Commodity],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         currency: str,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
@@ -235,7 +235,7 @@ class Commodity(_Directive, abc.Commodity):
         self: Commodity,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         currency: str | None = None,
@@ -250,12 +250,12 @@ _EventType: TypeAlias = type[Event]
 @final
 class Custom(_Directive, abc.Custom):
     type: str
-    values: list[CustomValue]
+    values: list[CustomValue]  # type: ignore[assignment]  # ty: ignore[incompatible-property-override]
 
     def __new__(
         cls: _CustomType,
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         type: str,  # noqa: A002
         values: list[CustomValue],
         tags: set[str] | frozenset[str] | None = None,
@@ -265,7 +265,7 @@ class Custom(_Directive, abc.Custom):
         self: Custom,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         type: str | None = None,  # noqa: A002
@@ -282,7 +282,7 @@ class Document(_Directive, abc.Document):
     def __new__(
         cls: type[Document],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         filename: str,
         tags: set[str] | frozenset[str] | None = None,
@@ -292,7 +292,7 @@ class Document(_Directive, abc.Document):
         self: Document,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -310,7 +310,7 @@ class Event(_Directive, abc.Event):
     def __new__(
         cls: _EventType,
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         type: str,  # noqa: A002
         description: str,
         tags: set[str] | frozenset[str] | None = None,
@@ -320,7 +320,7 @@ class Event(_Directive, abc.Event):
         self: Event,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         type: str | None = None,  # noqa: A002
@@ -337,7 +337,7 @@ class Note(_Directive, abc.Note):
     def __new__(
         cls: type[Note],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         comment: str,
         tags: set[str] | frozenset[str] | None = None,
@@ -347,7 +347,7 @@ class Note(_Directive, abc.Note):
         self: Note,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -360,12 +360,12 @@ class Note(_Directive, abc.Note):
 class Open(_Directive, abc.Open):
     account: str
     currencies: list[str]
-    booking: Booking | None  # type: ignore[assignment]
+    booking: Booking | None  # type: ignore[assignment]  # ty: ignore[incompatible-property-override]
 
     def __new__(
         cls: type[Open],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         currencies: list[str] | None,
         booking: Booking | None,
@@ -376,7 +376,7 @@ class Open(_Directive, abc.Open):
         self: Open,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -394,7 +394,7 @@ class Pad(_Directive, abc.Pad):
     def __new__(
         cls: type[Pad],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         account: str,
         source_account: str,
         tags: set[str] | frozenset[str] | None = None,
@@ -404,7 +404,7 @@ class Pad(_Directive, abc.Pad):
         self: Pad,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         account: str | None = None,
@@ -421,7 +421,7 @@ class Price(_Directive, abc.Price):
     def __new__(
         cls: type[Price],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         currency: str,
         amount: Amount,
         tags: set[str] | frozenset[str] | None = None,
@@ -431,7 +431,7 @@ class Price(_Directive, abc.Price):
         self: Price,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         currency: str | None = None,
@@ -449,7 +449,7 @@ class Query(_Directive, abc.Query):
     def __new__(
         cls: type[Query],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         name: str,
         query_string: str,
         tags: set[str] | frozenset[str] | None = None,
@@ -459,7 +459,7 @@ class Query(_Directive, abc.Query):
         self: Query,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         name: str | None = None,
@@ -497,7 +497,7 @@ class Transaction(_Directive, abc.Transaction):
     def __new__(
         cls: type[Transaction],
         meta: EntryMeta | Meta,
-        date: datetime.date,
+        date: dt.date,
         flag: str,
         payee: str,
         narration: str,
@@ -509,7 +509,7 @@ class Transaction(_Directive, abc.Transaction):
         self: Transaction,
         *,
         meta: Meta | None = None,
-        date: datetime.date | None = None,
+        date: dt.date | None = None,
         tags: set[str] | frozenset[str] | None = None,
         links: set[str] | frozenset[str] | None = None,
         flag: str | None = None,
@@ -589,7 +589,7 @@ def load_file(filename: str) -> Ledger: ...
 def load_string(string: str, filename: str) -> Ledger: ...
 def summarize_clamp(
     entries: Sequence[Directive],
-    begin_date: datetime.date,
-    end_date: datetime.date,
+    begin_date: dt.date,
+    end_date: dt.date,
     options: UromycesOptions,
 ) -> list[Directive]: ...

@@ -59,7 +59,7 @@ impl RawLedger {
 
 /// The result of parsing a Beancount file and all its includes and running booking.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[pyclass(skip_from_py_object, module = "uromyces")]
+#[pyclass(module = "uromyces")]
 pub struct Ledger {
     /// The main filename.
     #[pyo3(get)]

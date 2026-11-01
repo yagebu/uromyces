@@ -80,8 +80,8 @@ fn run_booking_test(path: &Path) {
         .collect::<Vec<_>>();
 
     // assert that the input parsed correctly and we have at least one #apply transaction
-    assert!(raw_ledger.errors.is_empty());
-    assert!(!txns_apply.is_empty());
+    assert_eq!(raw_ledger.errors, []);
+    assert_ne!(txns_apply, []);
 
     for apply_txn in txns_apply {
         snapshot.start_group();
@@ -136,9 +136,9 @@ fn run_booking_test(path: &Path) {
 
         if let Some(expected_booked_txn) = find_first_with_tag(BOOKED, entries) {
             if expected_booked_txn.meta.contains_key("error") {
-                assert!(!booked.errors.is_empty());
+                assert_ne!(booked.errors, []);
             } else {
-                assert!(booked.errors.is_empty());
+                assert_eq!(booked.errors, []);
                 // compare the expected (booked_txn) to the result (last txn in booked).
                 if !last_txn.postings.is_empty() {
                     compare_postings(&expected_booked_txn.postings, &last_txn.postings);

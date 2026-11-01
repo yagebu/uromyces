@@ -46,7 +46,7 @@ update: .venv
 	uv lock --upgrade
 	uv run prek update --cooldown-days 7
 	$(CARGO) update
-	$(CARGO) outdated
+	CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE="0 days" $(CARGO) outdated
 
 maturin-generate-ci: .venv
 	uv run maturin generate-ci github --output=.github/workflows/maturin.yml --platform manylinux --platform windows --platform macos

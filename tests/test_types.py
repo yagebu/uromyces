@@ -216,7 +216,7 @@ def test_entry_types(entry: Directive) -> None:
     assert isinstance(converted_entry, data.ALL_DIRECTIVES)
     assert isinstance(converted_entry.meta, dict)
     assert converted_entry.meta == {"filename": "<string>", "lineno": 0}
-    assert type(entry)._from_beancount(converted_entry)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert type(entry)._from_beancount(converted_entry)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type, redundant-condition]
 
     json_loaded = loads(entry.to_json())
     assert json_loaded["t"] == entry.__class__.__name__
@@ -230,7 +230,7 @@ def test_entry_types(entry: Directive) -> None:
     assert json_empty_tags_links["links"] == []
 
     with pytest.raises(TypeError, match="takes 0 positional arguments"):
-        assert entry._replace("")  # type: ignore[arg-type,call-arg]  # ty:ignore[too-many-positional-arguments]
+        assert entry._replace("")  # type: ignore[arg-type,call-arg]  # ty:ignore[too-many-positional-arguments, redundant-condition]
 
 
 def test_custom_value(load_doc: Ledger) -> None:

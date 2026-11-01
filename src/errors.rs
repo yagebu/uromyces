@@ -13,7 +13,7 @@ use crate::types::{Entry, Filename, LineNumber};
 
 /// This is a user-surfaceable error.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[pyclass(frozen, eq, module = "uromyces", skip_from_py_object)]
+#[pyclass(frozen, eq, module = "uromyces")]
 pub struct UroError {
     /// The file that this error occured in (if it can be attributed).
     #[pyo3(get)]

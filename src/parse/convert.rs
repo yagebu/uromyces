@@ -531,8 +531,7 @@ impl TryFromNode for Open {
             account: Account::from_node(node.required_child_by_id(node_fields::ACCOUNT), s),
             currencies: node
                 .child_by_field_id(node_fields::CURRENCIES)
-                .map(|n| Vec::<Currency>::from_node(n, s))
-                .unwrap_or_default(),
+                .map_or_default(|n| Vec::<Currency>::from_node(n, s)),
             booking: node
                 .child_by_field_id(node_fields::BOOKING)
                 .map(|n| Booking::try_from_node(n, s))
@@ -589,8 +588,7 @@ impl TryFromNode for RawTransaction {
                 .map(|n| BoxStr::from_node(n, s)),
             narration: node
                 .child_by_field_id(node_fields::NARRATION)
-                .map(|n| BoxStr::from_node(n, s))
-                .unwrap_or_default(),
+                .map_or_default(|n| BoxStr::from_node(n, s)),
             postings: node
                 .child_by_field_id(node_fields::POSTINGS)
                 .map(|n| {

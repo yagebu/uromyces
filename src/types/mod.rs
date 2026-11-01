@@ -580,6 +580,7 @@ enum BorrowedEntry<'e> {
 }
 
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Balance {
     #[new]
     #[pyo3(signature = (meta, date, account, amount, tolerance=None, tags=None, links=None))]
@@ -642,6 +643,7 @@ impl Balance {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Close {
     #[new]
     #[pyo3(signature = (meta, date, account, tags=None, links=None))]
@@ -697,6 +699,7 @@ impl Close {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Commodity {
     #[new]
     #[pyo3(signature = (meta, date, currency, tags=None, links=None))]
@@ -752,6 +755,7 @@ impl Commodity {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Custom {
     #[new]
     #[pyo3(signature = (meta, date, r#type, values, tags=None, links=None))]
@@ -811,6 +815,7 @@ impl Custom {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Document {
     #[new]
     #[pyo3(signature = (meta, date, account, filename, tags=None, links=None))]
@@ -870,6 +875,7 @@ impl Document {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Event {
     #[new]
     #[pyo3(signature = (meta, date, r#type, description, tags=None, links=None))]
@@ -929,6 +935,7 @@ impl Event {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Note {
     #[new]
     #[pyo3(signature = (meta, date, account, comment, tags=None, links=None))]
@@ -988,6 +995,7 @@ impl Note {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Open {
     #[new]
     #[pyo3(signature = (meta, date, account, currencies, booking=None, tags=None, links=None))]
@@ -1052,6 +1060,7 @@ impl Open {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Pad {
     #[new]
     #[pyo3(signature = (meta, date, account, source_account, tags=None, links=None))]
@@ -1111,6 +1120,7 @@ impl Pad {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Price {
     #[new]
     #[pyo3(signature = (meta, date, currency, amount, tags=None, links=None))]
@@ -1170,6 +1180,7 @@ impl Price {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Query {
     #[new]
     #[pyo3(signature = (meta, date, name, query_string, tags=None, links=None))]
@@ -1229,6 +1240,7 @@ impl Query {
     }
 }
 #[pymethods]
+#[allow(clippy::used_underscore_items)]
 impl Transaction {
     #[new]
     #[pyo3(signature = (meta, date, flag, payee, narration, postings, tags=None, links=None))]

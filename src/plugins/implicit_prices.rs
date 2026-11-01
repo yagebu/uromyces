@@ -83,7 +83,7 @@ mod tests {
         let ledger = load_string(snapshot.input(), path.try_into().unwrap());
         let (new_prices, errors) = add(&ledger);
 
-        assert!(errors.is_empty());
+        assert_eq!(errors, []);
 
         let prices = new_prices
             .iter()
