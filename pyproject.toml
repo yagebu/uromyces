@@ -8,7 +8,7 @@ authors = [
   {name = "Jakob Schnitzer", email = "mail@jakobschnitzer.de"}
 ]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "GPL-2.0-only"
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -87,7 +87,7 @@ testpaths = ["tests"]
 [tool.uv]
 exclude-newer = "7 days"
 python-preference = "system"
-config-settings = { build-args = "--profile pydev" }
+config-settings-package = { uromyces = { build-args = "--profile pydev" } }
 
 [tool.ruff]
 line-length = 79

@@ -204,7 +204,7 @@ Python extension module.
 1. **Maturin** (configured in `pyproject.toml`):
 
    - Builds the Rust code as a Python extension module
-   - Produces `_uromyces.abi3.so` (ABI3 for Python 3.10+ compatibility)
+   - Produces `_uromyces.abi3.so` (ABI3 for Python 3.11+ compatibility)
 
 1. **PyO3 Module** (`src/lib.rs`):
 

@@ -24,7 +24,7 @@ indexmap = { version = "2" }
 jiff = { version = "1", default-features = false, features = ["std", "serde"] }
 log = { version = "0.4" }
 papaya = { version = "0.2" }
-pyo3 = { version = "0.30", features = ["abi3-py310"] }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
 pyo3-log = { version = "0.13" }
 regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-gencat"] }
 rust_decimal = { version = "1" }
