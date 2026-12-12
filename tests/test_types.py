@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 from beancount.core import amount
 from beancount.core import data
+from beancount.parser.grammar import ValueType
 
 from uromyces import Amount
 from uromyces import Balance
@@ -237,7 +238,7 @@ def test_custom_value(load_doc: Ledger) -> None:
     """
     2010-11-11 open Assets:Cash
     2010-11-12 custom "account-name" Assets:Cash
-    2010-11-12 custom "multiple-values" "stringy" 2.00 FALSE 2012-10-11
+    2010-11-12 custom "multiple-values" "stringy" 2.00 FALSE 2012-10-11 1 USD
     """
     assert not load_doc.errors
     assert len(load_doc.entries) == 3
@@ -254,6 +255,7 @@ def test_custom_value(load_doc: Ledger) -> None:
         decimal_custom_value,
         bool_custom_value,
         date_custom_value,
+        amount_custom_value,
     ) = custom_multiple.values
     assert string_custom_value.value == "stringy"
     assert string_custom_value.dtype == str
@@ -263,6 +265,19 @@ def test_custom_value(load_doc: Ledger) -> None:
     assert bool_custom_value.dtype == bool
     assert date_custom_value.value == date(2012, 10, 11)
     assert date_custom_value.dtype == date
+    assert amount_custom_value.value == Amount(Decimal(1), "USD")
+    assert amount_custom_value.dtype == Amount
+
+    # Converted to Beancount, amounts are Beancount amounts.
+    converted = custom_multiple._to_beancount()
+    assert isinstance(converted, data.Custom)
+    assert converted.values[4] == ValueType(
+        amount.Amount(Decimal(1), "USD"), amount.Amount
+    )
+    assert type(converted.values[4].value) is amount.Amount
+    assert [(v.value, v.dtype) for v in converted.values[:4]] == [
+        (v.value, v.dtype) for v in custom_multiple.values[:4]
+    ]
 
 
 def test_document() -> None:

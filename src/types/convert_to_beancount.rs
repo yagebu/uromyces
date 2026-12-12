@@ -6,7 +6,7 @@ use pyo3::{prelude::*, types::PyAnyMethods, types::PyType};
 
 use crate::types::{
     Amount, Balance, Booking, Close, Commodity, Cost, Custom, CustomValue, Document, Entry, Event,
-    Note, Open, Pad, Posting, Price, Query, Transaction,
+    MetaValue, Note, Open, Pad, Posting, Price, Query, Transaction,
 };
 
 /// Get the `NamedTuple._make` classmethod of the given class, bound and cached in `cache`
@@ -80,8 +80,13 @@ impl ConvertToBeancount for Cost {
 impl ConvertToBeancount for CustomValue {
     fn convert_to_beancount<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         static VALUE_TYPE: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
-        get_make(py, &VALUE_TYPE, "beancount.parser.grammar", "ValueType")?
-            .call1(((&self.0, self.dtype(py)?),))
+        static AMOUNT_CLS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+        let make = get_make(py, &VALUE_TYPE, "beancount.parser.grammar", "ValueType")?;
+        if let MetaValue::Amount(amount) = &self.0 {
+            let dtype = AMOUNT_CLS.import(py, "beancount.core.amount", "Amount")?;
+            return make.call1(((amount.convert_to_beancount(py)?, dtype),));
+        }
+        make.call1(((&self.0, self.dtype(py)?),))
     }
 }
 
